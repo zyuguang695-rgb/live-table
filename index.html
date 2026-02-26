@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <title>实时表格</title>
+  <link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/jquery.dataTables.min.css"/>
+  <style>
+    body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto;background:#f7f7f7;margin:0}
+    h1{text-align:center;margin:20px 0 5px;font-weight:600}
+    #info{text-align:center;font-size:12px;color:#666;margin-bottom:15px}
+  </style>
+</head>
+<body>
+<h1>📊 实时在线表格</h1>
+<p id="info">数据每 5 分钟自动刷新，如需立即更新请手动触发 Actions</p>
+<table id="tbl" class="display compact" width="100%"></table>
+
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+<script>
+async function load(){
+  const rsp=await fetch('table.csv?v='+Date.now());
+  const text=await rsp.text();
+  const lines=text.trim().split('\n').map(r=>r.split(','));
+  const heads=lines.shift();
+  $('#tbl').DataTable({data:lines,columns:heads.map(h=>({title:h})),pageLength:25,order:[[0,'asc']]});
+}
+load(); setInterval(load,300000);   // 5 分钟刷一次
+</script>
+</body>
+</html>
